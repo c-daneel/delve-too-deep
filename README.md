@@ -1,12 +1,14 @@
 # Delve Too Deep
 
+### [▶ Play it now: c-daneel.github.io/delve-too-deep](https://c-daneel.github.io/delve-too-deep/)
+
 A comical endless-descent arcade game. You're a dwarf with a big beard, a mining helmet and a very fast drill.
 Dive head-first into the pit and drill down as fast as you can. Steer to grab ores, gems and fossils, and dodge
 quartz, TNT, lava and cave monsters. It keeps going deeper until you die.
 
 ## Play
 
-- **Online:** GitHub Pages (see the repo's *Deployments* / *Pages* link)
+- **Online:** https://c-daneel.github.io/delve-too-deep/
 - **Locally:** just open `index.html` in a browser. There's no build step and no dependencies.
 
 ## Controls
