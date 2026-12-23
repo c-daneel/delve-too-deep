@@ -19,6 +19,15 @@ quartz, TNT, lava and cave monsters. It keeps going deeper until you die.
 | Start / restart | Space, Enter, or tap |
 | Pause | P / Esc |
 | Mute | M |
+| Gear & achievements menu | G |
+| Brake (needs Brake Lever) | ↑ / W (touch: hold both halves) |
+
+## Achievements & gear
+
+There are 20 achievements (Easy → Legendary), and each one unlocks a piece of gear. Open the **Gear & Achievements**
+menu (G) to see every achievement, your progress and its reward, and to equip a loadout: 1 drill, 1 armor, 1 helmet
+and 2 trinkets. Gear includes crystal-proof drill bits, a brake, chainmail, a blast apron, fireproof beard oil, a
+wide-angle lamp, treasure goggles, a danger-sense helmet, a minimap, an ore magnet, a phoenix feather and more.
 
 ## What's down there
 

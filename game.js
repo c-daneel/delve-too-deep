@@ -191,6 +191,115 @@ const Q = {
   },
 };
 
+// ---------------------------------------------------------------- gear & achievements
+const SLOTS = [
+  { id: 'drill', name: 'Drill', n: 1 }, { id: 'armor', name: 'Armor', n: 1 },
+  { id: 'helmet', name: 'Helmet', n: 1 }, { id: 'trinket', name: 'Trinkets', n: 2 },
+];
+const GEAR = {
+  brake:     { slot: 'drill',   icon: '\u2699\uFE0F', name: 'Brake Lever',         desc: 'Hold \u2191 / W (or two fingers on touch) to slow down to ~55% speed.' },
+  diamond:   { slot: 'drill',   icon: '\u{1F48E}', name: 'Diamond-Tipped Bit',  desc: 'Smash quartz crystals without taking damage.' },
+  wide:      { slot: 'drill',   icon: '\u{1F300}', name: 'Wide-Bore Drill',     desc: 'Digs a tunnel 2 tiles wider. More loot... and more trouble.' },
+  adamant:   { slot: 'drill',   icon: '\u{1F529}', name: 'Adamant Bit',         desc: 'Smash quartz AND obsidian without taking damage.' },
+  master:    { slot: 'drill',   icon: '\u{1F451}', name: 'Master Drill',        desc: 'Adamant bit + brake lever + wide bore. The works.' },
+  chainmail: { slot: 'armor',   icon: '\u26D3\uFE0F', name: 'Chainmail Vest',      desc: '50% chance to block damage from enemies and anything they throw.' },
+  blast:     { slot: 'armor',   icon: '\u{1F4A5}', name: 'Blast Apron',         desc: 'TNT explosions no longer hurt you. (Soot still happens.)' },
+  fireproof: { slot: 'armor',   icon: '\u{1F525}', name: 'Fireproof Beard Oil', desc: 'Lava deals 1 damage instead of 2 and no longer slows you down.' },
+  dragon:    { slot: 'armor',   icon: '\u{1F409}', name: 'Dragonscale Armor',   desc: '50% chance to block ANY damage, and lava only deals 1.' },
+  widelamp:  { slot: 'helmet',  icon: '\u{1F526}', name: 'Wide-Angle Lamp',     desc: 'Zooms the view out ~30% so you can see further, with a bigger light.' },
+  goggles:   { slot: 'helmet',  icon: '\u{1F97D}', name: 'Treasure Goggles',    desc: 'Gems, fossils, precious ores and beer glow through the dark.' },
+  danger:    { slot: 'helmet',  icon: '\u26A0\uFE0F', name: 'Danger-Sense Helmet', desc: 'Crystals, TNT, lava and enemies are outlined in red.' },
+  seer:      { slot: 'helmet',  icon: '\u{1F441}\uFE0F', name: "Seer's Helm",     desc: 'Wide-angle lamp + treasure goggles + danger sense in one.' },
+  map:       { slot: 'trinket', icon: '\u{1F5FA}\uFE0F', name: "Prospector's Map", desc: 'A minimap of the rock ahead, showing loot, hazards and enemies.' },
+  locket:    { slot: 'trinket', icon: '\u2764\uFE0F', name: 'Heart Locket',        desc: 'Start every dive with an extra heart.' },
+  magnet:    { slot: 'trinket', icon: '\u{1F9F2}', name: 'Ore Magnet',          desc: 'Pulls in ore, gems, fossils and beer from 1 tile either side.' },
+  lucky:     { slot: 'trinket', icon: '\u{1F340}', name: 'Lucky Charm',         desc: '+25% gold from everything.' },
+  phoenix:   { slot: 'trinket', icon: '\u{1FAB6}', name: 'Phoenix Feather',     desc: 'Once per dive, survive a killing blow with 1 heart.' },
+  keg:       { slot: 'trinket', icon: '\u{1F37A}', name: 'Bottomless Keg',      desc: 'Beer heals 2 hearts, and max hearts can go up to 8.' },
+  midas:     { slot: 'trinket', icon: '\u{1F9D4}', name: 'Midas Beard',         desc: 'All ore is worth double gold.' },
+};
+const TIERS = [
+  { name: 'Easy', col: '#5cd65c' }, { name: 'Medium', col: '#4aa8ff' },
+  { name: 'Hard', col: '#c070ff' }, { name: 'Legendary', col: '#ffa020' },
+];
+// m = metric (see metric()); every achievement unlocks one piece of gear
+const ACHS = [
+  { id: 'plunge',   tier: 0, name: 'Taking the Plunge',   desc: 'Reach 100 m in one dive',              m: 'depth',       goal: 100,   reward: 'brake' },
+  { id: 'bones',    tier: 0, name: 'Bone Idle',           desc: 'Discover your first fossil',           m: 'fossilTypes', goal: 1,     reward: 'goggles' },
+  { id: 'pest',     tier: 0, name: 'Pest Control',        desc: 'Drill 10 enemies (across all dives)',  m: 'kills',       goal: 10,    reward: 'chainmail' },
+  { id: 'kaboom',   tier: 0, name: 'Kaboom!',             desc: 'Set off 5 TNT crates (across all dives)', m: 'tnt',      goal: 5,     reward: 'blast' },
+  { id: 'bartab',   tier: 0, name: 'Bar Tab',             desc: 'Drink 10 beers (across all dives)',    m: 'beers',       goal: 10,    reward: 'locket' },
+  { id: 'deep',     tier: 1, name: 'Deep Diver',          desc: 'Reach 500 m in one dive',              m: 'depth',       goal: 500,   reward: 'widelamp' },
+  { id: 'crystals', tier: 1, name: 'Bah, Crystals!',      desc: 'Smash 30 quartz crystals (across all dives)', m: 'quartz', goal: 30,    reward: 'diamond' },
+  { id: 'gems5',    tier: 1, name: 'Gem Collector',       desc: 'Discover 5 different gem types',       m: 'gemTypes',    goal: 5,     reward: 'magnet' },
+  { id: 'rich',     tier: 1, name: 'Rich Beard',          desc: 'Earn 2,500 gold in one dive',          m: 'goldRun',     goal: 2500,  reward: 'lucky' },
+  { id: 'carto',    tier: 1, name: 'Cartographer',        desc: 'Dig 10,000 m in total (across all dives)', m: 'totalDepth', goal: 10000, reward: 'map' },
+  { id: 'hotfeet',  tier: 1, name: 'Hot Feet',            desc: 'Reach the Magma Caverns (1,200 m)',    m: 'depth',       goal: 1200,  reward: 'fireproof' },
+  { id: 'untouch',  tier: 2, name: 'Untouchable',         desc: 'Reach 600 m without taking any damage', m: 'noHit',      goal: 600,   reward: 'danger' },
+  { id: 'extermin', tier: 2, name: 'Exterminator',        desc: 'Drill 20 enemies in one dive',         m: 'killsRun',    goal: 20,    reward: 'wide' },
+  { id: 'bottoms',  tier: 2, name: 'Bottoms Up',          desc: 'Drink 5 beers in one dive',            m: 'beersRun',    goal: 5,     reward: 'keg' },
+  { id: 'curator',  tier: 2, name: 'Museum Curator',      desc: 'Discover 8 different fossils',         m: 'fossilTypes', goal: 8,     reward: 'phoenix' },
+  { id: 'core',     tier: 2, name: 'The Molten Core',     desc: 'Reach 1,800 m in one dive',            m: 'depth',       goal: 1800,  reward: 'adamant' },
+  { id: 'abyss',    tier: 3, name: 'Into the Abyss',      desc: 'Reach 2,600 m in one dive',            m: 'depth',       goal: 2600,  reward: 'dragon' },
+  { id: 'hoard',    tier: 3, name: "Dragon's Hoard",      desc: 'Earn 15,000 gold in one dive',         m: 'goldRun',     goal: 15000, reward: 'midas' },
+  { id: 'complete', tier: 3, name: 'Complete Collection', desc: 'Discover all 16 fossils',              m: 'fossilTypes', goal: 16,    reward: 'seer' },
+  { id: 'toodeep',  tier: 3, name: 'Delved Too Deep',     desc: 'Reach 3,500 m in one dive',            m: 'depth',       goal: 3500,  reward: 'master' },
+];
+const ACH_FOR = {}; ACHS.forEach(a => { ACH_FOR[a.reward] = a; });
+const ENEMY_SRC = new Set(['bat', 'spider', 'goblin', 'spear', 'imp', 'fireball', 'slime', 'bubble']);
+const fmt = n => Math.floor(n).toLocaleString('en-US');
+const EMOJI_FONT = '"Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+// minimap palette
+const MMC = { sky: [90, 150, 210], rock: BIOMES.map(b => b.rock.map(v => v * 0.55)), air: BIOMES.map(b => b.rock.map(v => v * 0.14)), tile: [] };
+MMC.tile[2] = [12, 12, 14]; MMC.tile[3] = [245, 240, 255]; MMC.tile[4] = [150, 90, 230]; MMC.tile[5] = [255, 110, 20]; MMC.tile[6] = [255, 40, 40]; MMC.tile[7] = [255, 150, 190];
+ORES.forEach((o, i) => { MMC.tile[10 + i] = o.c.map(v => Math.min(255, v * 1.25 + 20)); });
+GEMS.forEach((g, i) => { MMC.tile[30 + i] = g.c.map(v => Math.min(255, v * 1.2 + 40)); });
+FOSSILS.forEach((f, i) => { MMC.tile[50 + i] = [240, 225, 190]; });
+
+function liveRun() { return stats && (state === 'play' || state === 'dying') ? stats : null; }
+function metric(m) {
+  const r = liveRun();
+  switch (m) {
+    case 'depth': return Math.max(save.bestDepth, r ? Math.floor(r.maxDepth) : 0);
+    case 'goldRun': return Math.max(save.bestGold, r ? r.gold : 0);
+    case 'killsRun': return Math.max(save.best.kills, r ? r.kills : 0);
+    case 'beersRun': return Math.max(save.best.beers, r ? r.beers : 0);
+    case 'noHit': return Math.max(save.best.noHit, r ? Math.floor(r.hit ? r.noHitDepth : r.maxDepth) : 0);
+    case 'totalDepth': return Math.floor(save.life.depth + (r ? r.maxDepth : 0));
+    case 'fossilTypes': return save.fossils.filter(Boolean).length;
+    case 'gemTypes': return save.gems.filter(Boolean).length;
+    default: return save.life[m] || 0;
+  }
+}
+function gearUnlocked(id) { return !!save.ach[ACH_FOR[id].id]; }
+function checkAchievements(announce) {
+  const got = [];
+  for (const a of ACHS) {
+    if (save.ach[a.id] || metric(a.m) < a.goal) continue;
+    save.ach[a.id] = true;
+    const g = GEAR[a.reward], e = save.equip; let eq = false;           // auto-equip into an empty slot
+    if (g.slot === 'trinket') { const i = e.trinket.indexOf(null); if (i >= 0) { e.trinket[i] = a.reward; eq = true; } }
+    else if (!e[g.slot]) { e[g.slot] = a.reward; eq = true; }
+    got.push({ a, eq });
+    if (stats && stats.newAchs) stats.newAchs.push({ a, eq });
+    if (announce) { toasts.push({ kind: 'ach', a, eq, life: 5, max: 5 }); if (toasts.length > 4) toasts.shift(); SFX.achieve(); }
+  }
+  if (got.length) writeSave();
+  return got;
+}
+let gear = new Set(), gearList = [];
+function computeGear() {
+  const e = save.equip;
+  gearList = [e.drill, e.armor, e.helmet, ...e.trinket].filter(id => id && GEAR[id] && gearUnlocked(id));
+  const g = new Set(gearList);
+  if (g.has('master')) ['brake', 'adamant', 'wide'].forEach(x => g.add(x));
+  if (g.has('adamant')) g.add('diamond');
+  if (g.has('seer')) ['widelamp', 'goggles', 'danger'].forEach(x => g.add(x));
+  gear = g;
+}
+const has = id => gear.has(id);
+function gold(v, isOre) { return Math.round(v * (has('lucky') ? 1.25 : 1) * (isOre && has('midas') ? 2 : 1)); }
+
 // ---------------------------------------------------------------- textures
 const TEX = {};
 function texFromPixels(N, M, px) {
@@ -382,6 +491,7 @@ function genTextures() {
   });
   TEX.blob = genBlob('255,255,255');
   TEX.glow = genBlob('255,120,30');
+  TEX.goldGlow = genBlob('255,210,80');
 }
 function iconURL(tex, size = 48) {
   const c = makeCanvas(size, size), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -444,6 +554,9 @@ const SFX = {
   sizzle() { this.noise(0.35, 0.08, 4000, 'highpass'); },
   throwS() { this.noise(0.1, 0.08, 2000, 'bandpass'); },
   die() { this.tone(400, 0.9, 'sawtooth', 0.15, 50); this.noise(0.4, 0.2, 700); },
+  achieve() { [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => this.tone(523 * 2 ** (s / 12), 0.14, 'square', 0.07, 0, i * 0.07)); this.tone(1046, 0.6, 'triangle', 0.1, 0, 0.5); },
+  clang() { this.tone(1400, 0.15, 'square', 0.08, 900); this.tone(2100, 0.2, 'triangle', 0.08, 1500); },
+  click() { this.tone(700, 0.05, 'square', 0.06); },
 };
 
 // ---------------------------------------------------------------- state
@@ -454,18 +567,28 @@ let P, stats, state = 'title', paused = false, time = 0, introT = 0, dieT = 0, o
 let camX = 0, camY = 0, viewH = 24, viewW = 40, S = 32;
 let shake = 0, shX = 0, shY = 0, hurtFlash = 0, whiteFlash = 0;
 let banner = null, quip = null, lastBiome = 0, titleQuipT = 2;
-const lavaVis = [], lavaSurf = [], gemVis = [];
+const lavaVis = [], lavaSurf = [], gemVis = [], treasVis = [], hazVis = [];
+let menuOpen = false, menuTab = 'gear', achT = 0, mmT = 0, mmTop = 0, mmImg = null, noSave = false, touchBrake = false;
+const MM = makeCanvas(WT, 150), mmctx = MM.getContext('2d');
 let touchDir = 0; const keys = {}; const pointers = new Map();
 
 const SAVE_KEY = 'delveTooDeep.v1';
-function defaultSave() { return { bestDepth: 0, bestGold: 0, runs: 0, fossils: FOSSILS.map(() => false), gems: GEMS.map(() => false) }; }
+function defaultSave() {
+  return { bestDepth: 0, bestGold: 0, runs: 0, fossils: FOSSILS.map(() => false), gems: GEMS.map(() => false),
+    life: { depth: 0, kills: 0, tnt: 0, beers: 0, quartz: 0 }, best: { kills: 0, beers: 0, noHit: 0 }, ach: {},
+    equip: { drill: null, armor: null, helmet: null, trinket: [null, null] } };
+}
 function loadSave() {
   try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) { const d = defaultSave(); Object.assign(d, s);
-    d.fossils = FOSSILS.map((_, i) => !!(s.fossils && s.fossils[i])); d.gems = GEMS.map((_, i) => !!(s.gems && s.gems[i])); return d; } } catch (e) { /* ignore */ }
+    d.fossils = FOSSILS.map((_, i) => !!(s.fossils && s.fossils[i])); d.gems = GEMS.map((_, i) => !!(s.gems && s.gems[i]));
+    const D = defaultSave(); d.life = Object.assign(D.life, s.life); d.best = Object.assign(D.best, s.best); d.ach = Object.assign({}, s.ach);
+    d.equip = Object.assign(D.equip, s.equip); const tr = Array.isArray(d.equip.trinket) ? d.equip.trinket : [];
+    d.equip.trinket = [tr[0] || null, tr[1] || null];
+    return d; } } catch (e) { /* ignore */ }
   return defaultSave();
 }
 let save = loadSave();
-function writeSave() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
+function writeSave() { if (noSave) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } }
 
 // ---------------------------------------------------------------- world gen
 function biomeAt(x, y) {
@@ -587,7 +710,9 @@ function newRun() {
   chunks = new Map(); ents = []; projs = []; parts = []; texts = []; toasts = []; booms = [];
   P = { x: 57.5, y: -1.5, vx: 0, vy: 0, hp: 3, maxHp: 3, inv: 0, stun: 0, soot: 0, rot: Math.PI, tilt: 0,
     run: false, jumped: false, inLava: false, drilling: false, spin: 0 };
-  stats = { gold: 0, ores: ORES.map(() => 0), gems: GEMS.map(() => 0), fossils: [], kills: 0, maxDepth: 0, cause: 'quartz', newFossils: 0 };
+  stats = { gold: 0, ores: ORES.map(() => 0), gems: GEMS.map(() => 0), fossils: [], kills: 0, maxDepth: 0, cause: 'quartz', newFossils: 0,
+    beers: 0, hit: false, noHitDepth: 0, newAchs: [] };
+  achT = 0; mmT = 0;
   lastBiome = 0; banner = null; quip = null; introT = 0; dieT = 0; overT = 0; shake = 0; hurtFlash = 0; whiteFlash = 0;
   viewH = 24;
   camX = 60.5 - viewW / 2; camY = -viewH * 0.68;
@@ -600,6 +725,7 @@ function toTitle() {
 }
 function startIntro() {
   SFX.init(); state = 'intro'; introT = 0;
+  computeGear(); P.maxHp = P.hp = has('locket') ? 4 : 3;
   document.getElementById('title').classList.add('hidden');
   document.getElementById('over').classList.add('hidden');
   quip = null;
@@ -622,8 +748,20 @@ function addGold(v) { stats.gold += v; }
 // ---------------------------------------------------------------- gameplay
 function hurt(n, src) {
   if (P.inv > 0 || state !== 'play') return;
+  if (src === 'tnt' && has('blast')) { P.inv = 0.6; popText(P.x, P.y - 1.5, 'BLAST APRON!', '#ffd84a', true); say('Blast apron, baby!'); return; }
+  const block = has('dragon') ? 0.5 : (has('chainmail') && ENEMY_SRC.has(src)) ? 0.5 : 0;
+  if (block && Math.random() < block) {
+    P.inv = 0.8; popText(P.x, P.y - 1.5, 'BLOCKED!', '#a0d8ff', true); SFX.clang();
+    burst(P.x, P.y, 8, ['#d0e8ff', '#ffffff'], 7, 0.4, 2, 0, P.vy * 0.8); return;
+  }
   P.hp -= n; P.inv = 1.4; P.stun = 0.22; shake = Math.max(shake, 0.45); hurtFlash = 0.4; stats.cause = src;
   SFX.hurt(); popText(P.x, P.y - 1.5, '-' + n + ' \u2665', '#ff4040', true);
+  if (!stats.hit) { stats.hit = true; stats.noHitDepth = stats.maxDepth; }
+  if (P.hp <= 0 && has('phoenix') && !P.phoenixUsed) {
+    P.phoenixUsed = true; P.hp = 1; P.inv = 2.5; say('Not today!', true); SFX.fossil();
+    popText(P.x, P.y - 2.2, 'PHOENIX FEATHER!', '#ffb040', true);
+    burst(P.x, P.y, 30, ['#ffb040', '#ff6020', '#fff0a0'], 12, 1, 3, 0, P.vy * 0.8, true); return;
+  }
   if (P.hp <= 0) { P.hp = 0; die(); } else say(pick(Q.hurt[src] || Q.hurt.generic), true);
 }
 function die() {
@@ -632,31 +770,35 @@ function die() {
   burst(P.x, P.y + 0.6, 6, ['#e8c040', '#b88a1c'], 8, 1, 3, 25, P.vy * 0.2);
 }
 function collectOre(i, cx, cy) {
-  const o = ORES[i]; addGold(o.v); stats.ores[i]++;
-  popText(cx, cy, '+' + o.v, css(o.h));
+  const o = ORES[i], v = gold(o.v, true); addGold(v); stats.ores[i]++;
+  popText(cx, cy, '+' + v, css(o.h));
   burst(cx, cy, 4, [css(o.c), css(o.h)], 6, 0.5, 2, 20, P.vy * 0.6);
   SFX.pickup(i);
   if (Math.random() < 0.035) say(pick(Q.ore).replace('%', o.n));
 }
 function collectGem(i, cx, cy) {
-  const g = GEMS[i]; addGold(g.v); stats.gems[i]++;
+  const g = GEMS[i], v = gold(g.v); addGold(v); stats.gems[i]++;
   const isNew = !save.gems[i]; save.gems[i] = true;
-  popText(cx, cy, '+' + g.v, css(g.c, 1.2), true);
+  popText(cx, cy, '+' + v, css(g.c, 1.2), true);
   burst(cx, cy, 14, ['#ffffff', css(g.c), css(g.c, 1.3)], 9, 0.8, 2, 0, P.vy * 0.7, true);
   toasts.push({ kind: 'gem', i, life: 3.6, isNew }); if (toasts.length > 3) toasts.shift();
   SFX.gem(); if (Math.random() < 0.6) say(pick(Q.gem));
 }
 function collectFossil(i, cx, cy) {
-  const f = FOSSILS[i]; addGold(f.v); stats.fossils.push(i);
+  const f = FOSSILS[i], v = gold(f.v); addGold(v); stats.fossils.push(i);
   const isNew = !save.fossils[i]; save.fossils[i] = true; if (isNew) stats.newFossils++;
-  popText(cx, cy, '+' + f.v, '#f0e0b8', true);
+  popText(cx, cy, '+' + v, '#f0e0b8', true);
   burst(cx, cy, 12, ['#f0e0b8', '#b09a70', '#ffffff'], 7, 0.8, 2, 10, P.vy * 0.7);
   toasts.push({ kind: 'fossil', i, life: 4.2, isNew }); if (toasts.length > 3) toasts.shift();
   SFX.fossil(); say(pick(Q.fossil), true);
 }
 function drinkBeer(cx, cy) {
   let msg;
-  if (P.hp < P.maxHp) { P.hp++; msg = '+1 \u2665'; } else if (P.maxHp < 6) { P.maxHp++; P.hp++; msg = 'MAX \u2665 UP!'; } else { addGold(25); msg = '+25'; }
+  stats.beers++; save.life.beers++;
+  const heal = has('keg') ? 2 : 1, cap = has('keg') ? 8 : 6; let healed = 0, up = false, extra = 0;
+  for (let i = 0; i < heal; i++) { if (P.hp < P.maxHp) { P.hp++; healed++; } else if (P.maxHp < cap) { P.maxHp++; P.hp++; up = true; } else extra += 25; }
+  if (extra) addGold(gold(extra));
+  msg = up ? 'MAX \u2665 UP!' : healed ? '+' + healed + ' \u2665' : '+' + gold(extra);
   popText(cx, cy, msg, '#ff8aa0', true); burst(cx, cy, 10, ['#fffaf0', '#f0c060'], 6, 0.7, 2, 15, P.vy * 0.7);
   SFX.beer(); say(pick(Q.beer), true);
 }
@@ -671,7 +813,7 @@ function hitTile(x, y, t) {
   if (t === T.BEDROCK) return;
   const cx = x + 0.5, cy = y + 0.5;
   if (t === T.LAVA) {
-    P.inLava = true; hurt(2, 'lava');
+    P.inLava = true; hurt(has('fireproof') || has('dragon') ? 1 : 2, 'lava');
     if (Math.random() < 0.3) burst(cx, cy, 3, ['#ffb030', '#ff6010', '#ffe080'], 6, 0.5, 2, 20, P.vy * 0.6, true);
     return;
   }
@@ -679,14 +821,17 @@ function hitTile(x, y, t) {
   if (t === T.ROCK) { P.drilling = true; if (Math.random() < 0.45) parts.push({ x: cx + rnd(-0.4, 0.4), y: P.y + 1.1, vx: rnd(-7, 7), vy: P.vy - rnd(3, 9), life: 0.5, max: 0.5, col: pick(rockCols(x, y)), size: rnd(1.5, 3), grav: 25 }); return; }
   if (t === T.QUARTZ || t === T.OBSIDIAN) {
     burst(cx, cy, 14, t === T.QUARTZ ? ['#ffffff', '#e0d8f4', '#c8b8e8'] : ['#2a1a3a', '#8a6ac8', '#140a1e'], 9, 0.7, 2.5, 25, P.vy * 0.6);
-    SFX.shatter(); hurt(1, t === T.QUARTZ ? 'quartz' : 'obsidian'); return;
+    SFX.shatter(); if (t === T.QUARTZ) save.life.quartz++;
+    if (t === T.QUARTZ ? has('diamond') : has('adamant')) { P.drilling = true; if (Math.random() < 0.35) popText(cx, cy, 'SMASH!', '#e0d8ff'); }
+    else hurt(1, t === T.QUARTZ ? 'quartz' : 'obsidian');
+    return;
   }
   if (t === T.TNT) { explode(x, y); return; }
   P.drilling = true;
   collectAny(t, x, y, cx, cy);
 }
 function explode(tx, ty) {
-  SFX.boom(); shake = 0.8; whiteFlash = 0.35;
+  SFX.boom(); shake = 0.8; whiteFlash = 0.35; if (save.life) save.life.tnt++;
   const cx = tx + 0.5, cy = ty + 0.5, RAD = 2.7;
   for (let y = Math.floor(cy - RAD); y <= Math.ceil(cy + RAD); y++) for (let x = Math.floor(cx - RAD); x <= Math.ceil(cx + RAD); x++) {
     if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) > RAD) continue;
@@ -702,8 +847,8 @@ function explode(tx, ty) {
 }
 function killEnemy(e, byBoom) {
   if (e.dead) return; e.dead = true;
-  const E = ENEMIES[e.type]; addGold(E.v); stats.kills++;
-  popText(e.x, e.y, '+' + E.v, '#ffd84a', true);
+  const E = ENEMIES[e.type], v = gold(E.v); addGold(v); stats.kills++; save.life.kills++;
+  popText(e.x, e.y, '+' + v, '#ffd84a', true);
   burst(e.x, e.y, 16, E.goo, 9, 0.7, 2.5, 20, state === 'play' ? P.vy * 0.6 : 0);
   SFX.kill(); if (!byBoom && Math.random() < 0.3) say(pick(Q.kill));
 }
@@ -714,7 +859,15 @@ function inputDir() {
   return clamp(d + touchDir, -1, 1);
 }
 function mineOverlap() {
-  const x0 = Math.floor(P.x - 0.42), x1 = Math.floor(P.x + 0.42), y0 = Math.floor(P.y - 0.95), y1 = Math.floor(P.y + 1.4);
+  const half = has('wide') ? 0.92 : 0.42;
+  const x0 = Math.floor(P.x - half), x1 = Math.floor(P.x + half), y0 = Math.floor(P.y - 0.95), y1 = Math.floor(P.y + 1.4);
+  if (has('magnet')) for (let y = y0; y <= y1; y++) for (const x of [x0 - 1, x1 + 1]) {
+    const t = getTile(x, y);
+    if (t >= T.ORE || t === T.BEER) {
+      setTile(x, y, T.AIR); collectAny(t, x, y, x + 0.5, y + 0.5);
+      for (let k = 0; k < 4; k++) parts.push({ x: x + 0.5, y: y + 0.5, vx: (P.x - x - 0.5) * 8, vy: P.vy + (P.y - y - 0.5) * 8, life: 0.15, max: 0.15, col: '#9ad0ff', size: 2, grav: 0, glow: true });
+    }
+  }
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const t = getTile(x, y);
     if (t !== T.AIR) hitTile(x, y, t);
@@ -723,15 +876,16 @@ function mineOverlap() {
 }
 function updatePlay(dt) {
   const depth = Math.max(0, P.y);
-  const base = Math.min(34, 10 + depth * 0.01);
-  const hs = 11 + base * 0.5;
+  P.braking = has('brake') && !!(keys.ArrowUp || keys.KeyW || touchBrake);
+  const base0 = Math.min(34, 10 + depth * 0.01), base = base0 * (P.braking ? 0.55 : 1);
+  const hs = 11 + base0 * 0.5;
   P.vx += (inputDir() * hs - P.vx) * Math.min(1, dt * 12);
   P.tilt = lerp(P.tilt, -P.vx / hs * 0.35, Math.min(1, dt * 10));
   const airBelow = !isSolid(getTile(Math.floor(P.x), Math.floor(P.y + 1.45)));
   if (airBelow) P.vy = Math.min(base * 1.7, P.vy + 40 * dt);
   else P.vy = P.vy > base ? Math.max(base, P.vy - 50 * dt) : Math.min(base, P.vy + 25 * dt);
   let vy = P.vy;
-  if (P.inLava) vy *= 0.6;
+  if (P.inLava && !has('fireproof')) vy *= 0.6;
   if (P.stun > 0) { vy *= 0.3; P.stun -= dt; }
   P.inLava = false; P.drilling = false;
   const steps = Math.max(1, Math.ceil(Math.max(Math.abs(vy), Math.abs(P.vx)) * dt / 0.35)), sdt = dt / steps;
@@ -742,6 +896,9 @@ function updatePlay(dt) {
   }
   P.inv = Math.max(0, P.inv - dt); P.soot = Math.max(0, P.soot - dt);
   stats.maxDepth = Math.max(stats.maxDepth, P.y);
+  achT -= dt; if (achT <= 0 && state === 'play') { achT = 0.5; checkAchievements(true); }
+  if (has('map')) { mmT -= dt; if (mmT <= 0) { mmT = 0.2; updateMinimap(); } }
+  if (P.braking && P.vy > 5 && Math.random() < dt * 30) parts.push({ x: P.x + rnd(-0.5, 0.5), y: P.y + 1.2, vx: rnd(-8, 8), vy: P.vy - rnd(4, 10), life: 0.3, max: 0.3, col: pick(['#ffb040', '#ffe080']), size: 1.5, grav: 10, glow: true });
   const bi = biomeForDepth(P.y);
   if (bi > lastBiome) {
     lastBiome = bi; banner = { text: BIOMES[bi].name.toUpperCase(), sub: BIOMES[bi].d + ' m', life: 3 };
@@ -885,6 +1042,7 @@ function update(dt) {
   // camera
   const speed = state === 'play' ? P.vy : 10;
   let vhT = lerp(23, 30, clamp((speed - 10) / 26, 0, 1));
+  if (state === 'play' && has('widelamp')) vhT *= 1.3;
   vhT = Math.max(vhT, 18 * canvas.height / Math.max(1, canvas.width));
   viewH = lerp(viewH, vhT, Math.min(1, dt * 1.5));
   S = canvas.height / viewH; viewW = canvas.width / S;
@@ -923,7 +1081,7 @@ function drawSky() {
 function drawTiles() {
   const x0 = Math.floor(camX) - 1, x1 = Math.ceil(camX + viewW) + 1, y0 = Math.max(0, Math.floor(camY)), y1 = Math.ceil(camY + viewH);
   const lf = ((time * 8) | 0) % 8;
-  lavaVis.length = 0; lavaSurf.length = 0; gemVis.length = 0;
+  lavaVis.length = 0; lavaSurf.length = 0; gemVis.length = 0; treasVis.length = 0; hazVis.length = 0;
   for (let y = y0; y <= y1; y++) {
     const sy = Math.floor((y - camY) * S + shY), h = Math.floor((y + 1 - camY) * S + shY) - sy, v = (y & 3) * 16;
     for (let x = x0; x <= x1; x++) {
@@ -944,13 +1102,13 @@ function drawTiles() {
       }
       ctx.drawImage(t === T.BEDROCK ? TEX.bedrock : TEX.rock[b], u, v, 16, 16, sx, sy, w, h);
       let ov = null;
-      if (t >= T.FOSSIL) ov = TEX.fossil[t - T.FOSSIL];
-      else if (t >= T.GEM) { ov = TEX.gem[t - T.GEM]; gemVis.push(x, y); }
-      else if (t >= T.ORE) ov = TEX.ore[t - T.ORE][(x * 7 + y * 13) & 1];
-      else if (t === T.QUARTZ) { ov = TEX.quartz; gemVis.push(x, y); }
-      else if (t === T.OBSIDIAN) ov = TEX.obsidian;
-      else if (t === T.TNT) ov = TEX.tnt;
-      else if (t === T.BEER) ov = TEX.beer;
+      if (t >= T.FOSSIL) { ov = TEX.fossil[t - T.FOSSIL]; treasVis.push(x, y); }
+      else if (t >= T.GEM) { ov = TEX.gem[t - T.GEM]; gemVis.push(x, y); treasVis.push(x, y); }
+      else if (t >= T.ORE) { ov = TEX.ore[t - T.ORE][(x * 7 + y * 13) & 1]; if (ORES[t - T.ORE].v >= 25) treasVis.push(x, y); }
+      else if (t === T.QUARTZ) { ov = TEX.quartz; gemVis.push(x, y); hazVis.push(x, y); }
+      else if (t === T.OBSIDIAN) { ov = TEX.obsidian; hazVis.push(x, y); }
+      else if (t === T.TNT) { ov = TEX.tnt; hazVis.push(x, y); }
+      else if (t === T.BEER) { ov = TEX.beer; treasVis.push(x, y); }
       if (ov) ctx.drawImage(ov, 0, 0, 16, 16, sx, sy, w, h);
       if (y === 0) ctx.drawImage(TEX.grass, u, 0, 16, 16, sx, sy, w, h);
     }
@@ -1126,11 +1284,14 @@ function drawLighting() {
   lctx.globalCompositeOperation = 'destination-out';
   const blob = (x, y, r, a) => { lctx.globalAlpha = a; const sx = (x - camX) * k, sy = (y - camY) * k, rr = r * k; lctx.drawImage(TEX.blob, sx - rr, sy - rr, rr * 2, rr * 2); };
   if (state !== 'over') {
-    blob(P.x, P.y, 7, 1);
-    if (state === 'play') { blob(P.x, P.y + 6, 10, 0.9); blob(P.x, P.y + 13, 9, 0.6); }
+    const lr = has('widelamp') && state === 'play' ? 1.3 : 1;
+    blob(P.x, P.y, 7 * lr, 1);
+    if (state === 'play') { blob(P.x, P.y + 6 * lr, 10 * lr, 0.9); blob(P.x, P.y + 13 * lr, 9 * lr, 0.6); }
   }
   for (let i = 0; i < lavaVis.length; i += 2) blob(lavaVis[i] + 0.5, lavaVis[i + 1] + 0.5, 2.4, 0.55);
   for (let i = 0; i < gemVis.length; i += 2) blob(gemVis[i] + 0.5, gemVis[i + 1] + 0.5, 1.4, 0.5);
+  if (has('goggles') && state !== 'title') for (let i = 0; i < treasVis.length; i += 2) blob(treasVis[i] + 0.5, treasVis[i + 1] + 0.5, 1.5, 0.7);
+  if (has('danger') && state !== 'title') for (let i = 0; i < hazVis.length; i += 2) blob(hazVis[i] + 0.5, hazVis[i + 1] + 0.5, 1.2, 0.5);
   for (const e of ents) if (e.type === 'imp' || e.type === 'slime') blob(e.x, e.y, 2.6, 0.7);
   for (const p of projs) if (p.kind !== 'spear') blob(p.x, p.y, 2.2, 0.8);
   for (const p of parts) if (p.glow) blob(p.x, p.y, 1, 0.3);
@@ -1145,6 +1306,62 @@ function drawGlows() {
   for (const p of projs) if (p.kind !== 'spear') g(p.x, p.y, 1.4, 0.5);
   for (const e of ents) if (e.type === 'imp' || e.type === 'slime') g(e.x, e.y, 1.6, 0.35);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+
+// helmet upgrades: treasure glow + danger outlines, drawn above the darkness
+function drawHighlights() {
+  if (state === 'title' || !(has('goggles') || has('danger'))) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const pulse = 0.5 + 0.5 * Math.sin(time * 6);
+  const sp = (x, y) => [(x - camX) * S + shX, (y - camY) * S + shY];
+  if (has('goggles')) {
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < treasVis.length; i += 2) {
+      const [sx, sy] = sp(treasVis[i] + 0.5, treasVis[i + 1] + 0.5), r = S * (0.9 + 0.25 * pulse);
+      ctx.globalAlpha = 0.35 + 0.25 * pulse; ctx.drawImage(TEX.goldGlow, sx - r, sy - r, r * 2, r * 2);
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fff8d0';
+    for (let i = 0; i < treasVis.length; i += 2) {           // twinkles
+      const s = Math.max(0, Math.sin(time * 3 + treasVis[i] * 1.7 + treasVis[i + 1] * 2.3)) * S * 0.22;
+      if (s < 1) continue;
+      const [sx, sy] = sp(treasVis[i] + 0.82, treasVis[i + 1] + 0.18);
+      ctx.fillRect(sx - s / 2, sy - s * 0.12, s, s * 0.24); ctx.fillRect(sx - s * 0.12, sy - s / 2, s * 0.24, s);
+    }
+  }
+  if (has('danger')) {
+    ctx.strokeStyle = `rgba(255,40,40,${0.5 + 0.5 * pulse})`; ctx.lineWidth = Math.max(2, S * 0.08);
+    const ins = S * 0.06;
+    ctx.beginPath();
+    for (let i = 0; i < hazVis.length; i += 2) { const [sx, sy] = sp(hazVis[i], hazVis[i + 1]); ctx.rect(sx + ins, sy + ins, S - ins * 2, S - ins * 2); }
+    for (let i = 0; i < lavaVis.length; i += 2) {            // outline lava pools
+      const x = lavaVis[i], y = lavaVis[i + 1], [sx, sy] = sp(x, y);
+      if (getTile(x, y - 1) !== T.LAVA) { ctx.moveTo(sx, sy); ctx.lineTo(sx + S, sy); }
+      if (getTile(x, y + 1) !== T.LAVA) { ctx.moveTo(sx, sy + S); ctx.lineTo(sx + S, sy + S); }
+      if (getTile(x - 1, y) !== T.LAVA) { ctx.moveTo(sx, sy); ctx.lineTo(sx, sy + S); }
+      if (getTile(x + 1, y) !== T.LAVA) { ctx.moveTo(sx + S, sy); ctx.lineTo(sx + S, sy + S); }
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    for (const e of ents) { if (e.y < camY - 2 || e.y > camY + viewH + 2) continue; const [sx, sy] = sp(e.x, e.y); ctx.moveTo(sx + S * 0.75, sy); ctx.arc(sx, sy, S * 0.75, 0, 7); }
+    for (const p of projs) { const [sx, sy] = sp(p.x, p.y); ctx.moveTo(sx + S * 0.45, sy); ctx.arc(sx, sy, S * 0.45, 0, 7); }
+    ctx.stroke();
+  }
+}
+function updateMinimap() {
+  const H = MM.height; mmTop = Math.floor(P.y) - 20;
+  if (!mmImg) mmImg = mmctx.createImageData(WT, H);
+  const d = mmImg.data;
+  for (let r = 0; r < H; r++) {
+    const y = mmTop + r;
+    for (let x = 0; x < WT; x++) {
+      let c;
+      if (y < 0) c = MMC.sky;
+      else { const t = getTile(x, y); c = t === T.ROCK ? MMC.rock[getBio(x, y)] : t === T.AIR ? MMC.air[getBio(x, y)] : (MMC.tile[t] || MMC.rock[0]); }
+      const i = (r * WT + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+    }
+  }
+  mmctx.putImageData(mmImg, 0, 0);
 }
 
 // ---------------------------------------------------------------- drawing: HUD
@@ -1188,6 +1405,20 @@ function drawTexts() {
     txt(t.text, (t.x - camX) * S + shX, t.ry * S + shY, (t.big ? 14 : 10) * U, t.col, 'center', a);
   }
 }
+function drawMinimap() {
+  const k = 1.25 * U, x0 = 16 * U, y0 = 80 * U, w = WT * k, h = MM.height * k, pad = 4 * U;
+  ctx.fillStyle = 'rgba(10,6,4,0.75)'; ctx.fillRect(x0 - pad, y0 - pad, w + pad * 2, h + pad * 2);
+  ctx.strokeStyle = '#c8902f'; ctx.lineWidth = 2 * U; ctx.strokeRect(x0 - pad, y0 - pad, w + pad * 2, h + pad * 2);
+  ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 0.92; ctx.drawImage(MM, x0, y0, w, h); ctx.globalAlpha = 1;
+  ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+  ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = Math.max(1, U);
+  ctx.strokeRect(x0 + camX * k, y0 + (camY - mmTop) * k, viewW * k, viewH * k);
+  ctx.fillStyle = '#ff4040';
+  for (const e of ents) { const ry = e.y - mmTop; if (ry < 0 || ry > MM.height) continue; ctx.fillRect(x0 + e.x * k - k, y0 + ry * k - k, 2 * k, 2 * k); }
+  if (((time * 4) | 0) % 2) { ctx.fillStyle = '#ffe040'; ctx.fillRect(x0 + P.x * k - 1.5 * k, y0 + (P.y - mmTop) * k - 1.5 * k, 3 * k, 3 * k); }
+  ctx.restore();
+  txt('MAP', x0, y0 - pad - 3 * U, 7 * U, '#e8c070', 'left');
+}
 function drawHUD() {
   const W = canvas.width, H = canvas.height;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1203,6 +1434,13 @@ function drawHUD() {
   // hearts
   const p = 4 * U;
   for (let i = 0; i < P.maxHp; i++) drawHeart(16 * U + i * 34 * U, 16 * U, p, i < P.hp, (lowHp && i === 0) ? Math.sin(time * 14) * 1.5 * U : 0);
+  // equipped gear
+  if (gearList.length) {
+    ctx.font = `${15 * U | 0}px ${EMOJI_FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    gearList.forEach((id, i) => { ctx.globalAlpha = id === 'phoenix' && P.phoenixUsed ? 0.3 : 1; ctx.fillText(GEAR[id].icon, 16 * U + i * 24 * U, 46 * U); });
+    ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic';
+  }
+  if (has('map') && (state === 'play' || state === 'dying') && mmImg) drawMinimap();
   // depth
   const d = Math.floor(Math.max(0, P.y));
   txt(d + ' m', W / 2, 46 * U, 26 * U, '#ffffff');
@@ -1220,10 +1458,23 @@ function drawHUD() {
   ctx.imageSmoothingEnabled = false;
   const bw = Math.min(420 * U, W - 24 * U), bh = 82 * U;
   toasts.forEach((t, idx) => {
-    const tot = t.kind === 'gem' ? 3.6 : 4.2, age = tot - t.life;
+    const tot = t.max || (t.kind === 'gem' ? 3.6 : 4.2), age = tot - t.life;
     const a = Math.min(1, age / 0.25, t.life / 0.35), slide = 1 - Math.pow(1 - clamp(age / 0.3, 0, 1), 3);
     const x = W - (bw + 14 * U) * slide, y = 62 * U + idx * (bh + 8 * U);
     ctx.globalAlpha = a;
+    if (t.kind === 'ach') {
+      const ac = t.a, col = TIERS[ac.tier].col, g = GEAR[ac.reward];
+      ctx.fillStyle = 'rgba(20,12,6,0.94)'; rrect(x, y, bw, bh, 6 * U); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 3 * U; ctx.stroke();
+      ctx.font = `${40 * U | 0}px ${EMOJI_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+      ctx.fillText('\u{1F3C6}', x + 41 * U, y + bh / 2); ctx.textBaseline = 'alphabetic';
+      const tx = x + 84 * U;
+      txt('ACHIEVEMENT! \u00b7 ' + TIERS[ac.tier].name.toUpperCase(), tx, y + 20 * U, 8 * U, col, 'left', a);
+      txt(ac.name, tx, y + 40 * U, 11 * U, '#ffffff', 'left', a);
+      txt('Unlocked: ' + g.name, tx, y + 58 * U, 8 * U, '#ffd84a', 'left', a);
+      txt(t.eq ? 'Equipped for your next dive!' : 'Equip it in the Gear menu (G)', tx, y + 72 * U, 7 * U, '#a08a70', 'left', a);
+      ctx.globalAlpha = 1; return;
+    }
     const isG = t.kind === 'gem', item = isG ? GEMS[t.i] : FOSSILS[t.i];
     ctx.fillStyle = 'rgba(20,12,6,0.9)'; rrect(x, y, bw, bh, 6 * U); ctx.fill();
     ctx.strokeStyle = isG ? css(item.c, 1.1) : '#d8c090'; ctx.lineWidth = 3 * U; ctx.stroke();
@@ -1262,13 +1513,20 @@ function render() {
   drawParticles();
   drawLighting();
   drawGlows();
+  drawHighlights();
   drawTexts();
   drawQuip();
   drawHUD();
 }
 
 // ---------------------------------------------------------------- DOM screens
+function gearBtnLabel() { return `\u2692 GEAR & ACHIEVEMENTS ${ACHS.filter(a => save.ach[a.id]).length}/${ACHS.length} (G)`; }
 function fillTitle() {
+  computeGear();
+  document.getElementById('gearBtnTitle').textContent = gearBtnLabel();
+  document.getElementById('gearLine').innerHTML = gearList.length
+    ? 'Equipped: ' + gearList.map(id => `<span title="${GEAR[id].name}">${GEAR[id].icon}</span>`).join(' ')
+    : 'No gear yet. Earn achievements to unlock upgrades!';
   document.getElementById('bestLine').textContent = save.runs
     ? `Deepest dive: ${save.bestDepth} m  \u00b7  Best haul: ${save.bestGold} gold` : 'Your first delve awaits...';
   const mf = document.getElementById('museumFossils'); mf.innerHTML = '';
@@ -1288,7 +1546,12 @@ function fillTitle() {
 function showGameOver() {
   const depth = Math.floor(stats.maxDepth);
   const recD = depth > save.bestDepth, recG = stats.gold > save.bestGold;
-  save.runs++; if (recD) save.bestDepth = depth; if (recG) save.bestGold = stats.gold; writeSave();
+  save.runs++; if (recD) save.bestDepth = depth; if (recG) save.bestGold = stats.gold;
+  save.best.kills = Math.max(save.best.kills, stats.kills); save.best.beers = Math.max(save.best.beers, stats.beers);
+  save.best.noHit = Math.max(save.best.noHit, Math.floor(stats.hit ? stats.noHitDepth : stats.maxDepth));
+  save.life.depth += depth;
+  checkAchievements(false); writeSave();
+  document.getElementById('gearBtnOver').textContent = gearBtnLabel();
   document.getElementById('cause').textContent = `${CAUSES[stats.cause] || 'Delved too deep'} at ${depth} m.`;
   document.getElementById('record').innerHTML = (recD || recG) ? `<p class="record">\u2605 NEW RECORD${recD && recG ? 'S' : ''}! \u2605</p>` : '';
   const stat = (label, val) => `<div class="stat"><small>${label}</small><b>${val}</b></div>`;
@@ -1305,8 +1568,74 @@ function showGameOver() {
       uniq.map(i => { const f = FOSSILS[i], n = stats.fossils.filter(x => x === i).length;
         return `<div class="fcard"><img src="${iconURL(TEX.fossil[i])}"><div>${f.n}${n > 1 ? ' \u00d7' + n : ''}<br><small>${f.era} \u00b7 ${f.age}</small></div></div>`; }).join('') + '</div>';
   }
+  if (stats.newAchs.length) h = `<h3>\u{1F3C6} ACHIEVEMENTS UNLOCKED</h3><div class="chips">` + stats.newAchs.map(({ a, eq }) =>
+    `<span class="chip" style="border-color:${TIERS[a.tier].col}">${a.name} \u2192 ${GEAR[a.reward].icon} ${GEAR[a.reward].name}${eq ? ' (equipped)' : ''}</span>`).join('') + '</div>' + h;
   document.getElementById('haul').innerHTML = h;
   document.getElementById('over').classList.remove('hidden');
+}
+
+// ---------------------------------------------------------------- gear & achievements menu
+function setupMenu() {
+  document.getElementById('gearBtnTitle').addEventListener('click', () => openMenu('gear'));
+  document.getElementById('gearBtnOver').addEventListener('click', () => openMenu('gear'));
+  document.getElementById('menuClose').addEventListener('click', closeMenu);
+  document.getElementById('menu').addEventListener('click', e => { if (e.target.id === 'menu') closeMenu(); });   // click backdrop to close
+  document.querySelectorAll('#menu .tab').forEach(b => b.addEventListener('click', () => { menuTab = b.dataset.tab; renderMenu(); SFX.click(); }));
+  document.getElementById('menuBody').addEventListener('click', e => { const c = e.target.closest('[data-gear]'); if (c) toggleGear(c.dataset.gear); });
+}
+function openMenu(tab) {
+  SFX.init(); menuOpen = true; if (tab) menuTab = tab; renderMenu();
+  document.getElementById('menu').classList.remove('hidden');
+}
+function closeMenu() {
+  menuOpen = false; document.getElementById('menu').classList.add('hidden'); computeGear();
+  if (state === 'title') fillTitle(); else document.getElementById('gearBtnOver').textContent = gearBtnLabel();
+}
+function toggleGear(id) {
+  const g = GEAR[id], e = save.equip;
+  if (!gearUnlocked(id)) return;
+  if (g.slot === 'trinket') {
+    const i = e.trinket.indexOf(id);
+    if (i >= 0) e.trinket[i] = null;
+    else { const j = e.trinket.indexOf(null); if (j >= 0) e.trinket[j] = id; else { e.trinket.shift(); e.trinket.push(id); } }
+  } else e[g.slot] = e[g.slot] === id ? null : id;
+  writeSave(); computeGear(); renderMenu(); SFX.click();
+}
+function renderMenu() {
+  document.getElementById('achCount').textContent = `${ACHS.filter(a => save.ach[a.id]).length}/${ACHS.length}`;
+  document.querySelectorAll('#menu .tab').forEach(b => b.classList.toggle('active', b.dataset.tab === menuTab));
+  const pn = document.querySelector('#menu .panel'), st = pn.scrollTop;
+  document.getElementById('menuBody').innerHTML = menuTab === 'gear' ? gearHTML() : achHTML();
+  pn.scrollTop = st;
+}
+function gearHTML() {
+  const e = save.equip;
+  return '<p class="hint">Every achievement unlocks a piece of gear. Click unlocked gear to equip or unequip it. Changes apply to your next dive.</p>' +
+    SLOTS.map(sl => {
+      const ids = Object.keys(GEAR).filter(id => GEAR[id].slot === sl.id);
+      const cur = (sl.id === 'trinket' ? e.trinket : [e[sl.id]]).map(id => id ? GEAR[id].icon + ' ' + GEAR[id].name : 'empty');
+      return `<div class="slothead"><b>${sl.name.toUpperCase()}</b><span>${sl.n} slot${sl.n > 1 ? 's' : ''}: ${cur.join(' + ')}</span></div><div class="gear-grid">` +
+        ids.map(id => {
+          const g = GEAR[id], a = ACH_FOR[id], un = !!save.ach[a.id];
+          const on = sl.id === 'trinket' ? e.trinket.includes(id) : e[sl.id] === id;
+          const st = !un ? `\u{1F512} ${a.name} (${TIERS[a.tier].name}): ${a.desc} \u2014 ${fmt(Math.min(metric(a.m), a.goal))}/${fmt(a.goal)}`
+            : on ? '\u2714 EQUIPPED (click to remove)' : 'Click to equip';
+          const col = !un ? TIERS[a.tier].col : on ? '#5cff7a' : '#e8c070';
+          return `<div class="card${un ? '' : ' locked'}${on ? ' on' : ''}"${un ? ` data-gear="${id}"` : ''}><div class="ic">${g.icon}</div>` +
+            `<div><b>${g.name}</b><p>${g.desc}</p><small style="color:${col}">${st}</small></div></div>`;
+        }).join('') + '</div>';
+    }).join('');
+}
+function achHTML() {
+  return '<p class="hint">Progress counts your best single dive, or your totals across all dives where noted.</p>' +
+    TIERS.map((tr, ti) => `<div class="slothead"><b style="color:${tr.col}">${tr.name.toUpperCase()}</b></div>` +
+      ACHS.filter(a => a.tier === ti).map(a => {
+        const cur = metric(a.m), un = !!save.ach[a.id], pct = un ? 100 : Math.min(100, cur / a.goal * 100), g = GEAR[a.reward];
+        return `<div class="ach${un ? ' done' : ''}"><div class="ic">${un ? '\u{1F3C6}' : '\u{1F512}'}</div>` +
+          `<div class="mid"><b>${a.name}</b><p>${a.desc}</p><div class="bar"><i style="width:${pct}%;background:${tr.col}"></i></div>` +
+          `<small>${un ? 'COMPLETE' : fmt(Math.min(cur, a.goal)) + ' / ' + fmt(a.goal)}</small></div>` +
+          `<div class="rw"><span class="ic">${g.icon}</span><div><small>REWARD \u00b7 ${SLOTS.find(s => s.id === g.slot).name.toUpperCase()}</small><br>${g.name}</div></div></div>`;
+      }).join('')).join('');
 }
 
 // ---------------------------------------------------------------- input
@@ -1316,16 +1645,22 @@ addEventListener('keydown', e => {
   if (e.repeat) { keys[e.code] = true; return; }
   keys[e.code] = true; SFX.init();
   if (e.code === 'KeyM') SFX.setMute(!SFX.muted);
+  if (menuOpen) { if (e.code === 'Escape' || e.code === 'KeyG') closeMenu(); return; }
+  if (e.code === 'KeyG' && (state === 'title' || (state === 'over' && overT > 0.5))) { openMenu('gear'); return; }
   const go = e.code === 'Space' || e.code === 'Enter';
   if (state === 'title' && go) startIntro();
   else if (state === 'over' && go && overT > 0.8) restart();
   else if ((e.code === 'KeyP' || e.code === 'Escape') && state === 'play') setPaused(!paused);
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; pointers.clear(); touchDir = 0; if (state === 'play') setPaused(true); });
-function updateTouchDir() { let d = 0; for (const x of pointers.values()) d += x < innerWidth / 2 ? -1 : 1; touchDir = clamp(d, -1, 1); }
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; pointers.clear(); touchDir = 0; touchBrake = false; if (state === 'play') setPaused(true); });
+function updateTouchDir() {
+  let l = 0, r = 0; for (const x of pointers.values()) { if (x < innerWidth / 2) l++; else r++; }
+  touchDir = clamp(r - l, -1, 1); touchBrake = l > 0 && r > 0;
+}
 addEventListener('pointerdown', e => {
   SFX.init();
+  if (menuOpen || (e.target && e.target.closest && e.target.closest('button, #menu'))) return;
   if (state === 'title') { startIntro(); return; }
   if (state === 'over') { if (overT > 0.8) restart(); return; }
   if (paused) { setPaused(false); return; }
@@ -1345,6 +1680,14 @@ addEventListener('resize', resize);
 // ---------------------------------------------------------------- boot
 resize();
 genTextures();
+if (/gearall/.test(location.hash || '')) { noSave = true; ACHS.forEach(a => { save.ach[a.id] = true; }); }   // dev: try all gear without saving
+const eqHash = /eq=([\w,]+)/.exec(location.hash || '');                                                    // dev: #gearall&eq=seer,master,map
+if (eqHash) { noSave = true; save.equip = { drill: null, armor: null, helmet: null, trinket: [null, null] }; eqHash[1].split(',').forEach(id => { if (GEAR[id] && gearUnlocked(id)) toggleGear(id); }); }
+checkAchievements(false);   // retroactively award anything earned before achievements existed
+computeGear();
+setupMenu();
+const menuHash = /menu=(gear|ach)/.exec(location.hash || '');
+if (menuHash) setTimeout(() => openMenu(menuHash[1]), 0);
 toTitle();
 if (document.fonts && document.fonts.load) document.fonts.load(`12px "Press Start 2P"`).catch(() => {});
 let last = performance.now();
@@ -1367,5 +1710,5 @@ if (testDepth) {
   for (let i = 0; i < sim; i++) { P.inv = 2; keys.ArrowLeft = (i % 120) < 50; update(1 / 60); }
   keys.ArrowLeft = false;
 }
-window.__delve = { get state() { return state; }, get P() { return P; }, get stats() { return stats; }, startIntro, restart, keys };
+window.__delve = { get state() { return state; }, get P() { return P; }, get stats() { return stats; }, get save() { return save; }, startIntro, restart, keys, computeGear, openMenu, closeMenu, toggleGear };
 })();
