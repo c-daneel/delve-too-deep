@@ -596,6 +596,9 @@ function biomeAt(x, y) {
   let b = 0; for (let i = 1; i < BIOMES.length; i++) if (d >= BIOMES[i].d) b = i; return b;
 }
 function biomeForDepth(d) { let b = 0; for (let i = 1; i < BIOMES.length; i++) if (d >= BIOMES[i].d) b = i; return b; }
+// large-scale mask that switches lava off in about half the world (tweak LAVA_AMOUNT: 1 = original amount)
+const LAVA_AMOUNT = 0.5;
+function lavaZone(x, y) { return vnoise(x * 0.03, y * 0.03, seed + 21) > 1 - LAVA_AMOUNT; }
 function baseTile(x, y) {
   if (x <= 0 || x >= WT - 1) return T.BEDROCK;
   if (y < 0) return T.AIR;
@@ -606,7 +609,7 @@ function baseTile(x, y) {
   }
   if (y > 900) {
     const thl = 0.78 - Math.min(0.09, (y - 900) * 0.00009);
-    if (fbm(x * 0.09, y * 0.09, seed + 9) > thl) return T.LAVA;
+    if (fbm(x * 0.09, y * 0.09, seed + 9) > thl && lavaZone(x, y)) return T.LAVA;
   }
   return T.ROCK;
 }
@@ -634,7 +637,7 @@ function genChunk(ci) {
       if (tile[r * WT + x] !== T.AIR) continue;
       const below = get(x, y + 1);
       if (below !== T.ROCK && below !== T.LAVA) continue;
-      if (vnoise(x * 0.05, y * 0.05, seed + 11) > 0.62 - Math.min(0.25, (y - 900) * 0.00025) && (below === T.ROCK || R() < 0.7)) tile[r * WT + x] = T.LAVA;
+      if (vnoise(x * 0.05, y * 0.05, seed + 11) > 0.62 - Math.min(0.25, (y - 900) * 0.00025) && lavaZone(x, y) && (below === T.ROCK || R() < 0.7)) tile[r * WT + x] = T.LAVA;
     }
   }
   // ore veins
@@ -1710,5 +1713,5 @@ if (testDepth) {
   for (let i = 0; i < sim; i++) { P.inv = 2; keys.ArrowLeft = (i % 120) < 50; update(1 / 60); }
   keys.ArrowLeft = false;
 }
-window.__delve = { get state() { return state; }, get P() { return P; }, get stats() { return stats; }, get save() { return save; }, startIntro, restart, keys, computeGear, openMenu, closeMenu, toggleGear };
+window.__delve = { get state() { return state; }, get P() { return P; }, get stats() { return stats; }, get save() { return save; }, startIntro, restart, keys, computeGear, openMenu, closeMenu, toggleGear, getTile, newRun };
 })();
