@@ -30,7 +30,7 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp index.html game.js _site/
+          cp index.html game.js ichthyosaur_studios.png _site/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
