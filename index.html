@@ -54,10 +54,18 @@
   .fcards { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
   .muted { color: #7a6a5a; font-size: 9px; }
   #pause .panel { margin-top: 0; }
-  .panel { touch-action: pan-y; }
+  .panel { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
+  .btn-row .btn { margin-top: 0; }
   .btn { font-family: inherit; font-size: 10px; color: #1a0f05; background: #ffcc33; border: 3px solid #3a2410;
-    box-shadow: 0 3px 0 #a0400a; padding: 9px 12px; margin-top: 12px; cursor: pointer; }
+    box-shadow: 0 3px 0 #a0400a; padding: 9px 12px; margin-top: 12px; cursor: pointer; max-width: 100%; line-height: 1.4; }
   .btn:hover { background: #ffe070; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #a0400a; }
+  .btn.primary { font-size: clamp(11px, 2vw, 13px); color: #fff; background: #e8621a; border-color: #3a1a08;
+    box-shadow: 0 4px 0 #7a2408; padding: 12px 20px; }
+  .btn.primary:hover { background: #ff7a2a; }
+  .btn.primary:active { box-shadow: 0 1px 0 #7a2408; }
+  .subhint { font-size: 8px; color: #a89070; margin-top: 8px; }
   .gearline { font-size: 9px; color: #d8b890; margin-top: 10px; line-height: 1.8; }
   .gearline span { font-size: 16px; }
   #menu { z-index: 5; background: rgba(0, 0, 0, .6); pointer-events: auto; }
@@ -89,7 +97,13 @@
   .ach .rw small { color: #b89a78; }
   .studio-logo { position: fixed; right: 20px; bottom: 16px; width: clamp(72px, 7.5vw, 110px); height: auto;
     pointer-events: none; user-select: none; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .75)); }
-  @media (max-width: 640px) { .ach { flex-wrap: wrap; } .ach .rw { width: 100%; } .studio-logo { right: 12px; bottom: 10px; width: 64px; } }
+  @media (max-width: 640px) {
+    #title { justify-content: center; }
+    #title .panel { margin-left: 0; width: 92vw; padding: 14px 12px; max-height: 82vh; }
+    #over .panel { width: 92vw; padding: 14px 12px; max-height: 88vh; }
+    .ach { flex-wrap: wrap; } .ach .rw { width: 100%; }
+    .studio-logo { right: 12px; bottom: 10px; width: 64px; }
+  }
 </style>
 </head>
 <body>
@@ -99,11 +113,14 @@
   <div class="panel">
     <h1>DELVE<br><span>TOO DEEP</span></h1>
     <p class="tag">One dwarf. One drill. Zero brakes.</p>
-    <p class="blink">Press SPACE or tap to dive!</p>
+    <div class="btn-row">
+      <button class="btn primary" id="playBtn">&#9654; DIVE!</button>
+      <button class="btn" id="gearBtnTitle">GEAR &amp; ACHIEVEMENTS (G)</button>
+    </div>
+    <p class="subhint">or press SPACE on keyboard</p>
     <div class="controls">&larr; &rarr; / A D &nbsp;steer &nbsp;&middot;&nbsp; tap left/right half on touch<br>
       M mute &nbsp;&middot;&nbsp; P pause &nbsp;&middot;&nbsp; G gear</div>
     <div class="gearline" id="gearLine"></div>
-    <button class="btn" id="gearBtnTitle">GEAR &amp; ACHIEVEMENTS (G)</button>
     <div class="best" id="bestLine"></div>
     <h3>FOSSIL MUSEUM</h3>
     <div class="grid" id="museumFossils"></div>
@@ -120,8 +137,11 @@
     <div id="record"></div>
     <div class="stats" id="finalStats"></div>
     <div id="haul"></div>
-    <button class="btn" id="gearBtnOver">GEAR &amp; ACHIEVEMENTS (G)</button>
-    <p class="blink">Press SPACE or tap to dive again</p>
+    <div class="btn-row">
+      <button class="btn primary" id="restartBtn">&#9654; PLAY AGAIN</button>
+      <button class="btn" id="gearBtnOver">GEAR &amp; ACHIEVEMENTS (G)</button>
+    </div>
+    <p class="subhint">or press SPACE on keyboard</p>
   </div>
 </div>
 

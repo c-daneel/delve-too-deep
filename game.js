@@ -1579,6 +1579,8 @@ function showGameOver() {
 
 // ---------------------------------------------------------------- gear & achievements menu
 function setupMenu() {
+  document.getElementById('playBtn').addEventListener('click', () => { SFX.init(); if (!menuOpen && state === 'title') startIntro(); });
+  document.getElementById('restartBtn').addEventListener('click', () => { SFX.init(); if (!menuOpen && state === 'over' && overT > 0.4) restart(); });
   document.getElementById('gearBtnTitle').addEventListener('click', () => openMenu('gear'));
   document.getElementById('gearBtnOver').addEventListener('click', () => openMenu('gear'));
   document.getElementById('menuClose').addEventListener('click', closeMenu);
@@ -1663,9 +1665,8 @@ function updateTouchDir() {
 }
 addEventListener('pointerdown', e => {
   SFX.init();
-  if (menuOpen || (e.target && e.target.closest && e.target.closest('button, #menu'))) return;
-  if (state === 'title') { startIntro(); return; }
-  if (state === 'over') { if (overT > 0.8) restart(); return; }
+  if (menuOpen || (e.target && e.target.closest && e.target.closest('button, #menu, .panel'))) return;
+  if (state === 'title' || state === 'over') return;
   if (paused) { setPaused(false); return; }
   pointers.set(e.pointerId, e.clientX); updateTouchDir();
 });
