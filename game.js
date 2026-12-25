@@ -197,7 +197,7 @@ const SLOTS = [
   { id: 'helmet', name: 'Helmet', n: 1 }, { id: 'trinket', name: 'Trinkets', n: 2 },
 ];
 const GEAR = {
-  brake:     { slot: 'drill',   icon: '\u2699\uFE0F', name: 'Brake Lever',         desc: 'Hold \u2191 / W (or two fingers on touch) to slow down to ~55% speed.' },
+  brake:     { slot: 'trinket', icon: '\u2699\uFE0F', name: 'Brake Lever',         desc: 'Hold \u2191 / W (or two fingers on touch) to slow down to ~55% speed.' },
   diamond:   { slot: 'drill',   icon: '\u{1F48E}', name: 'Diamond-Tipped Bit',  desc: 'Smash quartz crystals without taking damage.' },
   wide:      { slot: 'drill',   icon: '\u{1F300}', name: 'Wide-Bore Drill',     desc: 'Digs a tunnel 2 tiles wider. More loot... and more trouble.' },
   adamant:   { slot: 'drill',   icon: '\u{1F529}', name: 'Adamant Bit',         desc: 'Smash quartz AND obsidian without taking damage.' },
@@ -584,6 +584,11 @@ function loadSave() {
     const D = defaultSave(); d.life = Object.assign(D.life, s.life); d.best = Object.assign(D.best, s.best); d.ach = Object.assign({}, s.ach);
     d.equip = Object.assign(D.equip, s.equip); const tr = Array.isArray(d.equip.trinket) ? d.equip.trinket : [];
     d.equip.trinket = [tr[0] || null, tr[1] || null];
+    if (d.equip.drill === 'brake') {
+      d.equip.drill = null;
+      const i = d.equip.trinket.indexOf(null);
+      if (i >= 0 && !d.equip.trinket.includes('brake')) d.equip.trinket[i] = 'brake';
+    }
     return d; } } catch (e) { /* ignore */ }
   return defaultSave();
 }
